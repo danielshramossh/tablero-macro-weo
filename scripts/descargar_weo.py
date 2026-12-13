@@ -70,6 +70,12 @@ def main():
     catalogo = get_json("indicators")["indicators"]
     paises = get_json("countries")["countries"]
 
+    # Descarta entradas sin nombre (códigos que no son países utilizables)
+    sin_nombre = [iso for iso, info in paises.items() if not info.get("label")]
+    if sin_nombre:
+        print(f"Se omiten códigos sin nombre: {sin_nombre}")
+    paises = {iso: info for iso, info in paises.items() if info.get("label")}
+
     # Validar códigos
     faltantes = [c for c in INDICADORES if c not in catalogo]
     if faltantes:
