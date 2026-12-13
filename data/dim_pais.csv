@@ -2,13 +2,11 @@ ISO,Pais
 ABW,Aruba
 AFG,Afghanistan
 AGO,Angola
-AIA,Anguilla
 ALB,Albania
 AND,Andorra
 ARE,United Arab Emirates
 ARG,Argentina
 ARM,Armenia
-ASM,American Samoa
 ATG,Antigua and Barbuda
 AUS,Australia
 AUT,Austria
@@ -16,7 +14,6 @@ AZE,Azerbaijan
 BDI,Burundi
 BEL,Belgium
 BEN,Benin
-BES,"Bonaire, Sint Eustatius and Saba"
 BFA,Burkina Faso
 BGD,Bangladesh
 BGR,Bulgaria
@@ -25,7 +22,6 @@ BHS,"Bahamas, The"
 BIH,Bosnia and Herzegovina
 BLR,Belarus
 BLZ,Belize
-BMU,Bermuda
 BOL,Bolivia
 BRA,Brazil
 BRB,Barbados
@@ -35,21 +31,16 @@ BWA,Botswana
 CAF,Central African Republic
 CAN,Canada
 CHE,Switzerland
-CHI,Channel Islands
 CHL,Chile
 CHN,"China, People's Republic of"
 CIV,Côte d'Ivoire
 CMR,Cameroon
 COD,"Congo, Dem. Rep. of the"
-COG,"Congo, Republic of "
-COK,Cook Islands
+COG,"Congo, Republic of"
 COL,Colombia
 COM,Comoros
 CPV,Cabo Verde
 CRI,Costa Rica
-CUB,Cuba
-CUW,Curacao
-CYM,Cayman Islands
 CYP,Cyprus
 CZE,Czech Republic
 DEU,Germany
@@ -61,32 +52,24 @@ DZA,Algeria
 ECU,Ecuador
 EGY,Egypt
 ERI,Eritrea
-ESH,Western Sahara
 ESP,Spain
 EST,Estonia
 ETH,Ethiopia
 FIN,Finland
 FJI,Fiji
-FLK,Falkland Islands
 FRA,France
-FRO,Faeroe Islands
 FSM,"Micronesia, Fed. States of"
 GAB,Gabon
 GBR,United Kingdom
 GEO,Georgia
 GHA,Ghana
-GIB,Gibraltar
 GIN,Guinea
-GLP,Guadeloupe
 GMB,"Gambia, The"
 GNB,Guinea-Bissau
 GNQ,Equatorial Guinea
 GRC,Greece
 GRD,Grenada
-GRL,Greenland
 GTM,Guatemala
-GUF,French Guiana
-GUM,Guam
 GUY,Guyana
 HKG,Hong Kong SAR
 HND,Honduras
@@ -94,9 +77,7 @@ HRV,Croatia
 HTI,Haiti
 HUN,Hungary
 IDN,Indonesia
-IMY,Isle of Man
 IND,India
-IOT,British Indian Ocean Territories
 IRL,Ireland
 IRN,Iran
 IRQ,Iraq
@@ -113,7 +94,6 @@ KHM,Cambodia
 KIR,Kiribati
 KNA,Saint Kitts and Nevis
 KOR,"Korea, Republic of"
-KOS,Kosovo
 KWT,Kuwait
 LAO,Lao P.D.R.
 LBN,Lebanon
@@ -128,34 +108,26 @@ LUX,Luxembourg
 LVA,Latvia
 MAC,Macao SAR
 MAR,Morocco
-MCO,Monaco
 MDA,Moldova
 MDG,Madagascar
 MDV,Maldives
 MEX,Mexico
-MFX,Saint Martin
 MHL,Marshall Islands
-MKD,North Macedonia 
+MKD,North Macedonia
 MLI,Mali
 MLT,Malta
 MMR,Myanmar
 MNE,Montenegro
 MNG,Mongolia
-MNP,Northern Mariana Islands
 MOZ,Mozambique
 MRT,Mauritania
-MSR,Montserrat
-MTQ,Martinique
 MUS,Mauritius
 MWI,Malawi
 MYS,Malaysia
-MYT,Mayotte
 NAM,Namibia
-NCL,New Caledonia
 NER,Niger
 NGA,Nigeria
 NIC,Nicaragua
-NIU,Niue
 NLD,Netherlands
 NOR,Norway
 NPL,Nepal
@@ -164,19 +136,15 @@ NZL,New Zealand
 OMN,Oman
 PAK,Pakistan
 PAN,Panama
-PCN,Pitcairn
 PER,Peru
 PHL,Philippines
 PLW,Palau
 PNG,Papua New Guinea
 POL,Poland
 PRI,Puerto Rico
-PRK,"Korea, Dem. People's Rep. of"
 PRT,Portugal
 PRY,Paraguay
-PYF,French Polynesia
 QAT,Qatar
-REU,Reunion
 ROU,Romania
 RUS,Russian Federation
 RWA,Rwanda
@@ -184,14 +152,11 @@ SAU,Saudi Arabia
 SDN,Sudan
 SEN,Senegal
 SGP,Singapore
-SHN,Saint Helena
-SJM,Svalbard and Jan Mayen Islands
 SLB,Solomon Islands
 SLE,Sierra Leone
 SLV,El Salvador
 SMR,San Marino
 SOM,Somalia
-SPM,Saint-Pierre and Miquelon
 SRB,Serbia
 SSD,"South Sudan, Republic of"
 STP,São Tomé and Príncipe
@@ -200,15 +165,12 @@ SVK,Slovak Republic
 SVN,Slovenia
 SWE,Sweden
 SWZ,Eswatini
-SXM,Sint Maarten
 SYC,Seychelles
 SYR,Syria
-TCA,Turks and Caicos Islands
 TCD,Chad
 TGO,Togo
 THA,Thailand
 TJK,Tajikistan
-TKL,Tokelau
 TKM,Turkmenistan
 TLS,Timor-Leste
 TON,Tonga
@@ -224,15 +186,11 @@ URY,Uruguay
 USA,United States
 UVK,Kosovo
 UZB,Uzbekistan
-VAT,Holy See
 VCT,Saint Vincent and the Grenadines
 VEN,Venezuela
-VGB,British Virgin Islands
-VIR,United States Virgin Islands 
 VNM,Vietnam
 VUT,Vanuatu
 WBG,West Bank and Gaza
-WLF,Wallis and Futuna Islands
 WSM,Samoa
 YEM,Yemen
 ZAF,South Africa

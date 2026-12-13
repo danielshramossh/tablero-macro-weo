@@ -1,4 +1,12 @@
+"""
+Descarga indicadores del WEO (FMI) desde la API DataMapper
+y los guarda como CSV listos para Power BI.
 
+Salida (carpeta data/):
+  - hechos.csv        -> ISO, Indicador, Anio, Valor
+  - dim_pais.csv      -> ISO, Pais   (solo países con datos)
+  - dim_indicador.csv -> Indicador, Nombre, Unidad, Fuente, AnioProyeccion, UltimaModificacion
+"""
 import csv
 import sys
 import time
@@ -21,7 +29,7 @@ INDICADORES = [
     "PCPIPCH",      # Inflación (promedio)
     "GGXWDG_NGDP",  # Deuda bruta del gobierno, % del PIB
     "LUR",          # Tasa de desempleo
-    "BCA_NGDPD",    # Cuenta corriente, % del PIB (verificar que exista)
+    "BCA_NGDPD",    # Cuenta corriente, % del PIB
 ]
 
 HEADERS = {
@@ -70,12 +78,6 @@ def main():
     catalogo = get_json("indicators")["indicators"]
     paises = get_json("countries")["countries"]
 
-    # Descarta entradas sin nombre (códigos que no son países utilizables)
-    sin_nombre = [iso for iso, info in paises.items() if not info.get("label")]
-    if sin_nombre:
-        print(f"Se omiten códigos sin nombre: {sin_nombre}")
-    paises = {iso: info for iso, info in paises.items() if info.get("label")}
-
     # Validar códigos
     faltantes = [c for c in INDICADORES if c not in catalogo]
     if faltantes:
@@ -84,13 +86,6 @@ def main():
     validos = [c for c in INDICADORES if c in catalogo]
     if not validos:
         raise SystemExit("Ningún indicador válido. Revisa la lista INDICADORES.")
-
-    # dim_pais.csv
-    with open(SALIDA / "dim_pais.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["ISO", "Pais"])
-        for iso, info in sorted(paises.items()):
-            w.writerow([iso, info.get("label", iso)])
 
     # dim_indicador.csv (la columna Fuente trae la edición del WEO)
     with open(SALIDA / "dim_indicador.csv", "w", newline="", encoding="utf-8") as f:
@@ -102,7 +97,8 @@ def main():
             w.writerow([cod, i.get("label"), i.get("unit"), i.get("source"),
                         i.get("projection-year"), i.get("last-modified")])
 
-    # hechos.csv (formato largo)
+    # hechos.csv (formato largo); anotamos qué países tienen datos
+    isos_con_datos = set()
     filas = 0
     with open(SALIDA / "hechos.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -116,10 +112,22 @@ def main():
                 for anio, valor in serie.items():
                     if valor is not None:
                         w.writerow([iso, cod, int(anio), valor])
+                        isos_con_datos.add(iso)
                         filas += 1
             time.sleep(0.5)                # evita ráfagas de peticiones
 
+    # dim_pais.csv: solo países que tienen datos
+    omitidos = sorted(set(paises) - isos_con_datos)
+    with open(SALIDA / "dim_pais.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["ISO", "Pais"])
+        for iso in sorted(isos_con_datos):
+            nombre = (paises[iso].get("label") or "").strip() or iso
+            w.writerow([iso, nombre])
+
     print(f"Listo: {filas} filas en hechos.csv")
+    print(f"Países en dim_pais: {len(isos_con_datos)}")
+    print(f"Códigos omitidos por no tener datos: {omitidos}")
 
 
 if __name__ == "__main__":
