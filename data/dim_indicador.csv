@@ -1,6 +1,11 @@
 Indicador,Nombre,Unidad,Fuente,AnioProyeccion,UltimaModificacion
-NGDP_RPCH,Real GDP growth,Annual percent change,World Economic Outlook (October 2026),,2026-10-08 14:43:32
-PCPIPCH,"Inflation rate, average consumer prices",Annual percent change,World Economic Outlook (October 2026),,2026-10-08 14:43:36
-GGXWDG_NGDP,General government gross debt,Percent of GDP,World Economic Outlook (October 2026),,2026-10-08 14:43:40
-LUR,Unemployment rate,Percent,World Economic Outlook (October 2026),,2026-10-08 14:43:39
-BCA_NGDPD,"Current account balance, percent of GDP",Percent of GDP,World Economic Outlook (October 2026),,2026-10-08 14:43:38
+NGDP_RPCH,Real GDP growth,Annual percent change,World Economic Outlook (October 2026),2026,2026-10-08 14:43:32
+PCPIPCH,"Inflation rate, average consumer prices",Annual percent change,World Economic Outlook (October 2026),2026,2026-10-08 14:43:36
+GGXWDG_NGDP,General government gross debt,Percent of GDP,World Economic Outlook (October 2026),2026,2026-10-08 14:43:40
+LUR,Unemployment rate,Percent,World Economic Outlook (October 2026),2026,2026-10-08 14:43:39
+BCA_NGDPD,"Current account balance, percent of GDP",Percent of GDP,World Economic Outlook (October 2026),2026,2026-10-08 14:43:38
+BCA,Current account balance U.S. dollars,Billions of U.S. dollars,World Economic Outlook (October 2026),2026,2026-10-08 14:43:37
+NGDPD,"GDP, current prices",Billions of U.S. dollars,World Economic Outlook (October 2026),2026,2026-10-08 14:43:33
+LP,Population,Millions of people,World Economic Outlook (October 2026),2026,2026-10-08 14:43:39
+NGDPDPC,"GDP per capita, current prices",U.S. dollars per capita,World Economic Outlook (October 2026),2026,2026-10-08 14:43:33
+GGXCNL_NGDP,General government net lending/borrowing,Percent of GDP,World Economic Outlook (October 2026),2026,2026-10-08 14:43:40

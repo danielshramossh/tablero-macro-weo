@@ -6,8 +6,14 @@ Salida (carpeta data/):
   - hechos.csv        -> ISO, Indicador, Anio, Valor
   - dim_pais.csv      -> ISO, Pais   (solo países con datos)
   - dim_indicador.csv -> Indicador, Nombre, Unidad, Fuente, AnioProyeccion, UltimaModificacion
+
+Notas:
+  - El catálogo de indicadores se lee de la API v2 (trae projection-year).
+    Si la v2 falla, se usa la v1 y el año de proyección se deriva de la edición.
+  - Los datos se leen de la API v1.
 """
 import csv
+import re
 import sys
 import time
 from pathlib import Path
@@ -21,6 +27,7 @@ except ImportError:
     cr = None
 
 BASE = "https://www.imf.org/external/datamapper/api/v1"
+BASE_V2 = "https://www.imf.org/external/datamapper/api/v2"
 SALIDA = Path(__file__).resolve().parent.parent / "data"
 
 # Códigos a descargar. El script valida que existan en el catálogo.
@@ -30,6 +37,11 @@ INDICADORES = [
     "GGXWDG_NGDP",  # Deuda bruta del gobierno, % del PIB
     "LUR",          # Tasa de desempleo
     "BCA_NGDPD",    # Cuenta corriente, % del PIB
+    "BCA",          # Cuenta corriente, miles de millones USD
+    "NGDPD",        # PIB, precios corrientes (miles de millones USD)
+    "LP",           # Población (millones)
+    "NGDPDPC",      # PIB per cápita, precios corrientes (USD)
+    "GGXCNL_NGDP",  # Balance fiscal (préstamo/endeudamiento neto), % del PIB
 ]
 
 HEADERS = {
@@ -57,8 +69,8 @@ def _pedir(url):
     return r.json()
 
 
-def get_json(ruta, intentos=5):
-    url = f"{BASE}/{ruta}"
+def get_json(ruta, intentos=5, base=BASE):
+    url = f"{base}/{ruta}"
     for i in range(intentos):
         try:
             return _pedir(url)
@@ -71,11 +83,29 @@ def get_json(ruta, intentos=5):
     raise RuntimeError(f"No se pudo descargar {url}")
 
 
+def anio_edicion(fuente):
+    """Extrae el año de la edición, p. ej. 'World Economic Outlook (October 2026)' -> 2026."""
+    m = re.search(r"(\d{4})", fuente or "")
+    return int(m.group(1)) if m else None
+
+
+def limpiar(texto):
+    """Quita saltos de línea y espacios repetidos."""
+    return " ".join((texto or "").split())
+
+
 def main():
     SALIDA.mkdir(exist_ok=True)
 
     print("Descargando catálogo de indicadores y países...")
-    catalogo = get_json("indicators")["indicators"]
+    try:
+        catalogo = get_json("indicators", base=BASE_V2)["indicators"]
+    except PermissionError:
+        raise
+    except Exception:
+        print("AVISO: la v2 no está disponible, se usa la v1 "
+              "(AnioProyeccion se deriva de la edición).", file=sys.stderr)
+        catalogo = get_json("indicators")["indicators"]
     paises = get_json("countries")["countries"]
 
     # Validar códigos
@@ -87,15 +117,42 @@ def main():
     if not validos:
         raise SystemExit("Ningún indicador válido. Revisa la lista INDICADORES.")
 
+    # Descargar las series en memoria; si un indicador falla, se reporta y se sigue
+    series = {}      # codigo -> {iso: {anio: valor}}
+    fallidos = []
+    for cod in validos:
+        print(f"Descargando {cod}...")
+        try:
+            datos = get_json(cod)["values"][cod]
+        except PermissionError:
+            raise
+        except Exception as e:
+            print(f"AVISO: no se pudo obtener {cod}: {e!r}", file=sys.stderr)
+            fallidos.append(cod)
+            continue
+        series[cod] = datos
+        time.sleep(0.5)                    # evita ráfagas de peticiones
+
+    if not series:
+        raise SystemExit("No se descargó ningún indicador.")
+
+    descargados = [c for c in validos if c in series]
+
     # dim_indicador.csv (la columna Fuente trae la edición del WEO)
     with open(SALIDA / "dim_indicador.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Indicador", "Nombre", "Unidad", "Fuente",
                     "AnioProyeccion", "UltimaModificacion"])
-        for cod in validos:
+        for cod in descargados:
             i = catalogo[cod]
-            w.writerow([cod, i.get("label"), i.get("unit"), i.get("source"),
-                        i.get("projection-year"), i.get("last-modified")])
+            w.writerow([
+                cod,
+                limpiar(i.get("label")),
+                limpiar(i.get("unit")),
+                limpiar(i.get("source")),
+                i.get("projection-year") or anio_edicion(i.get("source")),
+                i.get("last-modified"),
+            ])
 
     # hechos.csv (formato largo); anotamos qué países tienen datos
     isos_con_datos = set()
@@ -103,10 +160,8 @@ def main():
     with open(SALIDA / "hechos.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["ISO", "Indicador", "Anio", "Valor"])
-        for cod in validos:
-            print(f"Descargando {cod}...")
-            datos = get_json(cod)["values"][cod]
-            for iso, serie in datos.items():
+        for cod in descargados:
+            for iso, serie in series[cod].items():
                 if iso not in paises:      # descarta regiones y grupos
                     continue
                 for anio, valor in serie.items():
@@ -114,7 +169,6 @@ def main():
                         w.writerow([iso, cod, int(anio), valor])
                         isos_con_datos.add(iso)
                         filas += 1
-            time.sleep(0.5)                # evita ráfagas de peticiones
 
     # dim_pais.csv: solo países que tienen datos
     omitidos = sorted(set(paises) - isos_con_datos)
@@ -122,10 +176,14 @@ def main():
         w = csv.writer(f)
         w.writerow(["ISO", "Pais"])
         for iso in sorted(isos_con_datos):
-            nombre = (paises[iso].get("label") or "").strip() or iso
+            nombre = limpiar(paises[iso].get("label")) or iso
             w.writerow([iso, nombre])
 
-    print(f"Listo: {filas} filas en hechos.csv")
+    print()
+    print(f"Indicadores descargados ({len(descargados)}): {descargados}")
+    if fallidos:
+        print(f"Indicadores que fallaron: {fallidos}")
+    print(f"Filas en hechos.csv: {filas}")
     print(f"Países en dim_pais: {len(isos_con_datos)}")
     print(f"Códigos omitidos por no tener datos: {omitidos}")
 
