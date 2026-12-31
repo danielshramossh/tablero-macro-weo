@@ -16,6 +16,7 @@ import csv
 import re
 import sys
 import time
+import shutil
 from pathlib import Path
 
 import requests
@@ -93,6 +94,17 @@ def limpiar(texto):
     """Quita saltos de línea y espacios repetidos."""
     return " ".join((texto or "").split())
 
+MESES = {"January": "01", "February": "02", "March": "03", "April": "04",
+         "May": "05", "June": "06", "July": "07", "August": "08",
+         "September": "09", "October": "10", "November": "11", "December": "12"}
+
+
+def etiqueta_edicion(fuente):
+    """'World Economic Outlook (October 2026)' -> '2026-10'."""
+    m = re.search(r"\((\w+) (\d{4})\)", fuente or "")
+    if not m:
+        return None
+    return f"{m.group(2)}-{MESES.get(m.group(1), '00')}"
 
 def main():
     SALIDA.mkdir(exist_ok=True)
@@ -140,7 +152,7 @@ def main():
 
     # dim_indicador.csv (la columna Fuente trae la edición del WEO)
     with open(SALIDA / "dim_indicador.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["Indicador", "Nombre", "Unidad", "Fuente",
                     "AnioProyeccion", "UltimaModificacion"])
         for cod in descargados:
@@ -158,7 +170,7 @@ def main():
     isos_con_datos = set()
     filas = 0
     with open(SALIDA / "hechos.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["ISO", "Indicador", "Anio", "Valor"])
         for cod in descargados:
             for iso, serie in series[cod].items():
@@ -173,11 +185,20 @@ def main():
     # dim_pais.csv: solo países que tienen datos
     omitidos = sorted(set(paises) - isos_con_datos)
     with open(SALIDA / "dim_pais.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["ISO", "Pais"])
         for iso in sorted(isos_con_datos):
             nombre = limpiar(paises[iso].get("label")) or iso
             w.writerow([iso, nombre])
+
+    # Copia por edición del WEO (para comparar proyecciones en el futuro)
+    etiqueta = etiqueta_edicion(limpiar(catalogo[descargados[0]].get("source")))
+    if etiqueta:
+        destino = SALIDA / "snapshots" / f"hechos_{etiqueta}.csv"
+        destino.parent.mkdir(exist_ok=True)
+        if not destino.exists():
+            shutil.copyfile(SALIDA / "hechos.csv", destino)
+            print(f"Copia guardada: {destino.name}")
 
     print()
     print(f"Indicadores descargados ({len(descargados)}): {descargados}")
